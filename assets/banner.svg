@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" width="1280" height="340" role="img" aria-label="Glint — 拾光 Banner">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0b0c10"/>
+      <stop offset="100%" stop-color="#020203"/>
+    </linearGradient>
+    <radialGradient id="sheen" cx="50%" cy="0%" r="72%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.10"/>
+      <stop offset="45%" stop-color="#60a5fa" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#a1a1aa"/>
+    </linearGradient>
+    <linearGradient id="iconBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#22252e"/>
+      <stop offset="100%" stop-color="#090a0e"/>
+    </linearGradient>
+    <linearGradient id="glintLight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#d4d4d8"/>
+    </linearGradient>
+    <linearGradient id="glintShade" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a1a1aa"/>
+      <stop offset="100%" stop-color="#52525b"/>
+    </linearGradient>
+    <linearGradient id="glintEdge" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#a1a1aa"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Quiet obsidian canvas -->
+  <rect width="1280" height="340" rx="22" fill="url(#bg)"/>
+  <rect width="1280" height="340" rx="22" fill="url(#sheen)"/>
+  <rect x="0.75" y="0.75" width="1278.5" height="338.5" rx="21.25" fill="none" stroke="#ffffff" stroke-opacity="0.1" stroke-width="1"/>
+
+  <!-- Centered minimalist Glint emblem -->
+  <g transform="translate(604, 48) scale(1.125)">
+    <rect width="64" height="64" rx="15" fill="url(#iconBg)"/>
+    <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1"/>
+    <polygon points="32,12 36.5,27.5 32,32" fill="url(#glintLight)"/>
+    <polygon points="32,12 27.5,27.5 32,32" fill="url(#glintEdge)"/>
+    <polygon points="52,32 36.5,27.5 32,32" fill="url(#glintEdge)"/>
+    <polygon points="52,32 36.5,36.5 32,32" fill="url(#glintShade)"/>
+    <polygon points="32,52 36.5,36.5 32,32" fill="url(#glintShade)"/>
+    <polygon points="32,52 27.5,36.5 32,32" fill="#71717a"/>
+    <polygon points="12,32 27.5,36.5 32,32" fill="#a1a1aa"/>
+    <polygon points="12,32 27.5,27.5 32,32" fill="url(#glintLight)"/>
+    <circle cx="32" cy="32" r="2.2" fill="#ffffff"/>
+  </g>
+
+  <!-- Centered Apple Pro wordmark -->
+  <text x="640" y="192" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, SF Pro Display, Segoe UI, Roboto, PingFang SC, sans-serif" font-size="60" font-weight="700" fill="url(#titleGrad)" letter-spacing="-1.6">Glint <tspan fill="#52525b" font-weight="300">·</tspan> <tspan font-weight="600" letter-spacing="2">拾光</tspan></text>
+
+  <!-- Calm single-line tagline -->
+  <text x="640" y="238" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Segoe UI, Roboto, PingFang SC, sans-serif" font-size="21" font-weight="400" fill="#a1a1aa" letter-spacing="-0.2">Catch every glint of light.  ·  在浏览器里，拾起每一束光。</text>
+
+  <!-- Subtle hairline meta row -->
+  <line x1="460" y1="268" x2="820" y2="268" stroke="#ffffff" stroke-opacity="0.1" stroke-width="1"/>
+  <text x="640" y="294" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, ui-monospace, Menlo, monospace" font-size="13" font-weight="500" fill="#71717a" letter-spacing="1.4">18 EXPERIMENTS   ·   LIVE GLSL   ·   WEB3D &amp; SPATIAL</text>
+</svg>

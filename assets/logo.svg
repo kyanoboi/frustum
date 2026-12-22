@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Glint Logo">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e2028"/>
+      <stop offset="100%" stop-color="#090a0e"/>
+    </linearGradient>
+    <linearGradient id="glintLight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#d4d4d8"/>
+    </linearGradient>
+    <linearGradient id="glintShade" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a1a1aa"/>
+      <stop offset="100%" stop-color="#52525b"/>
+    </linearGradient>
+    <linearGradient id="glintEdge" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#a1a1aa"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Matte space-black squircle -->
+  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1"/>
+
+  <!-- Sculptural faceted 4-point glint star -->
+  <polygon points="32,12 36.5,27.5 32,32" fill="url(#glintLight)"/>
+  <polygon points="32,12 27.5,27.5 32,32" fill="url(#glintEdge)"/>
+  <polygon points="52,32 36.5,27.5 32,32" fill="url(#glintEdge)"/>
+  <polygon points="52,32 36.5,36.5 32,32" fill="url(#glintShade)"/>
+  <polygon points="32,52 36.5,36.5 32,32" fill="url(#glintShade)"/>
+  <polygon points="32,52 27.5,36.5 32,32" fill="#71717a"/>
+  <polygon points="12,32 27.5,36.5 32,32" fill="#a1a1aa"/>
+  <polygon points="12,32 27.5,27.5 32,32" fill="url(#glintLight)"/>
+
+  <!-- Crisp specular pinpoint -->
+  <circle cx="32" cy="32" r="2.2" fill="#ffffff"/>
+</svg>

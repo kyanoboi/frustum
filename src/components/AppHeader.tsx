@@ -27,38 +27,16 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ rightSlot }) => {
       <div className="app-header-left">
         <Link to="/lighting" className="brand">
           <span className="brand-mark" aria-hidden="true">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-              <polygon
-                points="12 2.5 20.5 7.5 20.5 16.5 12 21.5 3.5 16.5 3.5 7.5"
-                stroke="currentColor"
-                strokeOpacity="0.55"
-                strokeWidth="1.5"
-                strokeLinejoin="round"
-              />
-              <polygon
-                points="12 6.8 16.6 12 12 17.2 7.4 12"
-                stroke="currentColor"
-                strokeOpacity="0.35"
-                strokeWidth="1.1"
-              />
-              <line
-                x1="7.4"
-                y1="12"
-                x2="12"
-                y2="6.8"
-                stroke="#fbbf24"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-              <line
-                x1="12"
-                y1="17.2"
-                x2="16.6"
-                y2="12"
-                stroke="#38bdf8"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
+            <svg width="15" height="15" viewBox="0 0 64 64" fill="none">
+              <polygon points="32,8 37.5,26.5 32,32" fill="currentColor" />
+              <polygon points="32,8 26.5,26.5 32,32" fill="currentColor" fillOpacity="0.78" />
+              <polygon points="56,32 37.5,26.5 32,32" fill="currentColor" fillOpacity="0.88" />
+              <polygon points="56,32 37.5,37.5 32,32" fill="currentColor" fillOpacity="0.48" />
+              <polygon points="32,56 37.5,37.5 32,32" fill="currentColor" fillOpacity="0.42" />
+              <polygon points="32,56 26.5,37.5 32,32" fill="currentColor" fillOpacity="0.58" />
+              <polygon points="8,32 26.5,37.5 32,32" fill="currentColor" fillOpacity="0.72" />
+              <polygon points="8,32 26.5,26.5 32,32" fill="currentColor" />
+              <circle cx="32" cy="32" r="2.8" fill="currentColor" />
             </svg>
           </span>
           <span>Glint</span>
