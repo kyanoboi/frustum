@@ -6,7 +6,7 @@ interface AppHeaderProps {
   rightSlot?: React.ReactNode;
 }
 
-const REPO_URL = "https://github.com/kyanoboi/react-vite-webgl";
+const REPO_URL = "https://github.com/kyanoboi/frustum";
 
 export const AppHeader: React.FC<AppHeaderProps> = ({ rightSlot }) => {
   const { pathname } = useLocation();
@@ -26,7 +26,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ rightSlot }) => {
               <line x1="12" y1="14" x2="12" y2="22" />
             </svg>
           </span>
-          <span>{t("WebGL2 图形学实验台", "WebGL2 Lighting Lab")}</span>
+          <span>Frustum</span>
         </Link>
 
         <span className="header-divider" aria-hidden="true" />

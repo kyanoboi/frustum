@@ -1,8 +1,8 @@
-# WebGL2 图形学实验台 (WebGL2 Lighting Lab)
+# Frustum — Web3D 交互式实验台
 
 **简体中文** | [English](./README.en.md)
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-38bdf8?style=flat-square)](https://kyanoboi.github.io/react-vite-webgl/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-38bdf8?style=flat-square)](https://kyanoboi.github.io/frustum/)
 [![WebGL2](https://img.shields.io/badge/WebGL2-GLSL%20ES%203.00-0f172a?style=flat-square)](https://www.khronos.org/webgl/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178c6?style=flat-square)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-34d399?style=flat-square)](./LICENSE)
@@ -11,7 +11,7 @@
 
 每个课程都支持 **中英双语切换**、**实时参数调节（lil-gui）**、**内置原理笔记与渲染管线拆解**，以及**并排 GLSL 着色器源码查看与复制**。
 
-> 在线体验：<https://kyanoboi.github.io/react-vite-webgl/>
+> 在线体验：<https://kyanoboi.github.io/frustum/>
 
 ---
 
@@ -35,23 +35,23 @@
 
 | 章节 | 名称 | 难度 | 核心知识点 | 在线直达 |
 | --- | --- | --- | --- | --- |
-| 5.1 | Blinn-Phong 高级光照 | 入门 | 半程向量、镜面高光断层、运动模糊 FBO | [打开](https://kyanoboi.github.io/react-vite-webgl/#/opengl?demo=advanced-lighting) |
-| 5.2 | Gamma 校正基础 | 入门 | sRGB 解码、线性空间光照、二次衰减 | [打开](https://kyanoboi.github.io/react-vite-webgl/#/opengl?demo=gamma-correction) |
-| 5.2.1 | Gamma 集成版 | 入门 | 复用共享 `MotionBlurEffect` | [打开](https://kyanoboi.github.io/react-vite-webgl/#/opengl?demo=gamma-correction-integration) |
-| 5.3.1.1 | 阴影贴图：深度缓冲可视化 | 进阶 | 光源视角正交投影、Depth FBO 调试 | [打开](https://kyanoboi.github.io/react-vite-webgl/#/opengl?demo=shadow-mapping-depth) |
-| 5.3.1.2 | 阴影贴图：基础对比 | 进阶 | 光空间深度对比、阴影痤疮现象 | [打开](https://kyanoboi.github.io/react-vite-webgl/#/opengl?demo=shadow-mapping-base) |
-| 5.3.1.3 | 阴影贴图：Bias 与 PCF | 进阶 | 动态斜率偏移、过采样处理、3×3 PCF | [打开](https://kyanoboi.github.io/react-vite-webgl/#/opengl?demo=shadow-mapping) |
-| 5.3.2.1 | 万向点光源阴影 | 高级 | 6 面深度 Cubemap、线性距离存储 | [打开](https://kyanoboi.github.io/react-vite-webgl/#/opengl?demo=point-shadows) |
-| 5.3.2.2 | 点光源柔化阴影 (PCF) | 高级 | 20 方向偏移圆盘 PCF、自适应半径 | [打开](https://kyanoboi.github.io/react-vite-webgl/#/opengl?demo=point-shadows-soft) |
-| 5.4 | 法线贴图与切线空间 | 进阶 | TBN 矩阵、逆转置法线矩阵证明图解 | [打开](https://kyanoboi.github.io/react-vite-webgl/#/opengl?demo=normal-mapping) |
-| 5.5.1 | 基础视差贴图 | 进阶 | 切线空间高度图 UV 偏移 | [打开](https://kyanoboi.github.io/react-vite-webgl/#/opengl?demo=parallax-mapping) |
-| 5.5.2 | 陡峭视差贴图 | 进阶 | 自适应多层光线步进 | [打开](https://kyanoboi.github.io/react-vite-webgl/#/opengl?demo=steep-parallax-mapping) |
-| 5.5.3 | 视差遮蔽贴图 (POM) | 高级 | 相邻层线性插值消除阶梯走样 | [打开](https://kyanoboi.github.io/react-vite-webgl/#/opengl?demo=parallax-occlusion-mapping) |
-| 5.6 | 高动态范围 (HDR) | 进阶 | RGBA16F 浮点帧缓冲、Exposure 色调映射 | [打开](https://kyanoboi.github.io/react-vite-webgl/#/opengl?demo=hdr) |
-| 5.7 | Bloom 泛光效果 | 高级 | MRT 亮部提取、分离式乒乓高斯模糊 | [打开](https://kyanoboi.github.io/react-vite-webgl/#/opengl?demo=bloom) |
-| 5.8.1 | 延迟着色 (G-Buffer) | 高级 | MRT 几何/光照解耦、Web Worker 模型加载 | [打开](https://kyanoboi.github.io/react-vite-webgl/#/opengl?demo=deferred-shading) |
-| 5.8.2 | 延迟着色：光体积裁剪 | 高级 | 二次衰减半径裁剪优化 | [打开](https://kyanoboi.github.io/react-vite-webgl/#/opengl?demo=deferred-shading-volumes) |
-| 5.9 | 屏幕空间环境光遮蔽 (SSAO) | 高级 | 64 点半球核、动态 `uNoiseScale`、4×4 模糊 | [打开](https://kyanoboi.github.io/react-vite-webgl/#/opengl?demo=ssao) |
+| 5.1 | Blinn-Phong 高级光照 | 入门 | 半程向量、镜面高光断层、运动模糊 FBO | [打开](https://kyanoboi.github.io/frustum/#/opengl?demo=advanced-lighting) |
+| 5.2 | Gamma 校正基础 | 入门 | sRGB 解码、线性空间光照、二次衰减 | [打开](https://kyanoboi.github.io/frustum/#/opengl?demo=gamma-correction) |
+| 5.2.1 | Gamma 集成版 | 入门 | 复用共享 `MotionBlurEffect` | [打开](https://kyanoboi.github.io/frustum/#/opengl?demo=gamma-correction-integration) |
+| 5.3.1.1 | 阴影贴图：深度缓冲可视化 | 进阶 | 光源视角正交投影、Depth FBO 调试 | [打开](https://kyanoboi.github.io/frustum/#/opengl?demo=shadow-mapping-depth) |
+| 5.3.1.2 | 阴影贴图：基础对比 | 进阶 | 光空间深度对比、阴影痤疮现象 | [打开](https://kyanoboi.github.io/frustum/#/opengl?demo=shadow-mapping-base) |
+| 5.3.1.3 | 阴影贴图：Bias 与 PCF | 进阶 | 动态斜率偏移、过采样处理、3×3 PCF | [打开](https://kyanoboi.github.io/frustum/#/opengl?demo=shadow-mapping) |
+| 5.3.2.1 | 万向点光源阴影 | 高级 | 6 面深度 Cubemap、线性距离存储 | [打开](https://kyanoboi.github.io/frustum/#/opengl?demo=point-shadows) |
+| 5.3.2.2 | 点光源柔化阴影 (PCF) | 高级 | 20 方向偏移圆盘 PCF、自适应半径 | [打开](https://kyanoboi.github.io/frustum/#/opengl?demo=point-shadows-soft) |
+| 5.4 | 法线贴图与切线空间 | 进阶 | TBN 矩阵、逆转置法线矩阵证明图解 | [打开](https://kyanoboi.github.io/frustum/#/opengl?demo=normal-mapping) |
+| 5.5.1 | 基础视差贴图 | 进阶 | 切线空间高度图 UV 偏移 | [打开](https://kyanoboi.github.io/frustum/#/opengl?demo=parallax-mapping) |
+| 5.5.2 | 陡峭视差贴图 | 进阶 | 自适应多层光线步进 | [打开](https://kyanoboi.github.io/frustum/#/opengl?demo=steep-parallax-mapping) |
+| 5.5.3 | 视差遮蔽贴图 (POM) | 高级 | 相邻层线性插值消除阶梯走样 | [打开](https://kyanoboi.github.io/frustum/#/opengl?demo=parallax-occlusion-mapping) |
+| 5.6 | 高动态范围 (HDR) | 进阶 | RGBA16F 浮点帧缓冲、Exposure 色调映射 | [打开](https://kyanoboi.github.io/frustum/#/opengl?demo=hdr) |
+| 5.7 | Bloom 泛光效果 | 高级 | MRT 亮部提取、分离式乒乓高斯模糊 | [打开](https://kyanoboi.github.io/frustum/#/opengl?demo=bloom) |
+| 5.8.1 | 延迟着色 (G-Buffer) | 高级 | MRT 几何/光照解耦、Web Worker 模型加载 | [打开](https://kyanoboi.github.io/frustum/#/opengl?demo=deferred-shading) |
+| 5.8.2 | 延迟着色：光体积裁剪 | 高级 | 二次衰减半径裁剪优化 | [打开](https://kyanoboi.github.io/frustum/#/opengl?demo=deferred-shading-volumes) |
+| 5.9 | 屏幕空间环境光遮蔽 (SSAO) | 高级 | 64 点半球核、动态 `uNoiseScale`、4×4 模糊 | [打开](https://kyanoboi.github.io/frustum/#/opengl?demo=ssao) |
 
 ### ArcGIS 3D 自定义 RenderNode
 
@@ -60,7 +60,7 @@
 - **RadarScan**：屏幕空间深度重建雷达扫描特效（`src/pages/ArcGIS/effects/RadarScan`）
 - **TriangleRenderNode**：ArcGIS 5.x `RenderNode` 注入自定义 WebGL2 三角形基础示例（`src/pages/ArcGIS/TriangleRenderNode`）
 
-在线入口：<https://kyanoboi.github.io/react-vite-webgl/#/arcgis>
+在线入口：<https://kyanoboi.github.io/frustum/#/arcgis>
 
 > 注：ArcGIS 场景需要外网加载在线底图与高程瓦片；离线或受限网络环境下会显示友好提示。
 
@@ -89,8 +89,8 @@
 ### 安装与运行
 
 ```bash
-git clone https://github.com/kyanoboi/react-vite-webgl.git
-cd react-vite-webgl
+git clone https://github.com/kyanoboi/frustum.git
+cd frustum
 
 # 安装依赖（postinstall 会自动将 @arcgis/core/assets 拷贝到 public/assets）
 pnpm install
@@ -107,13 +107,9 @@ pnpm build
 pnpm preview
 ```
 
-### 发布到 GitHub Pages
+### 自动部署到 GitHub Pages
 
-```bash
-pnpm deploy
-```
-
-`scripts/deploy-gh-pages.mjs` 会将 `dist/` 推送至 `gh-pages` 分支，绕过 `gh-pages` 包在 Windows 上文件过多导致的 `ENAMETOOLONG` 问题。
+仓库已配置 [`.github/workflows/pages.yml`](./.github/workflows/pages.yml)，每次推送到 `main` 分支都会自动执行类型检查、Lint、构建并发布到 GitHub Pages（无需维护 `gh-pages` 分支）。
 
 ---
 

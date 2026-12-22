@@ -1,6 +1,6 @@
 {
-  "name": "webgl2-lighting-lab",
-  "description": "Interactive WebGL2 & GLSL ES 3.00 learning lab implementing LearnOpenGL Advanced Lighting and ArcGIS 3D custom RenderNode effects.",
+  "name": "frustum",
+  "description": "Interactive Web3D learning lab featuring WebGL2 lighting lessons, live GLSL shaders, and ArcGIS 3D custom RenderNode effects.",
   "private": true,
   "version": "1.0.0",
   "type": "module",
