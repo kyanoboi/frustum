@@ -227,7 +227,7 @@ const OpenGLLab: React.FC = () => {
 
           <div ref={guiHostRef} className="gui-host" />
 
-          <canvas ref={canvasRef} className="lab-canvas" />
+          <canvas key={currentLesson.key} ref={canvasRef} className="lab-canvas" />
 
           <div className="viewport-hud">
             <div className="hud-pill hud-controls-group">

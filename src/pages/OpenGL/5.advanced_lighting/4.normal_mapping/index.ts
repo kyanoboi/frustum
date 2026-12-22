@@ -1,3 +1,5 @@
+import brickwallUrl from "./images/brickwall.jpg";
+import brickwallNormalUrl from "./images/brickwall_normal.jpg";
 import { createDemoGUI, syncCanvasSize, type DemoOptions } from "@/pages/OpenGL/utils";
 import type GUI from "lil-gui";
 import ShaderClass from "@/pages/OpenGL/utils/class/ShaderClass.ts";
@@ -80,14 +82,13 @@ export default class NormalMappingDemo {
     this.lastFrame = currentFrame;
 
     if (!this.diffuseMap) {
-      this.diffuseMap = await this.loadTexture("./images/brickwall.jpg", false);
+      this.diffuseMap = await this.loadTexture(brickwallUrl, false);
+      if (this.isDestroyed) return;
     }
 
     if (!this.normalMap) {
-      this.normalMap = await this.loadTexture(
-        "./images/brickwall_normal.jpg",
-        false,
-      );
+      this.normalMap = await this.loadTexture(brickwallNormalUrl, false);
+      if (this.isDestroyed) return;
     }
 
     gl.enable(gl.DEPTH_TEST);
