@@ -1,10 +1,15 @@
-import ShaderClass from "./class/ShaderClass.ts";
+import woodTextureUrl from "@/pages/OpenGL/assets/textures/wood.png";
+import { syncCanvasSize, type DemoOptions } from "@/pages/OpenGL/utils";
+import ShaderClass from "@/pages/OpenGL/utils/class/ShaderClass.ts";
 import { mat4, vec3 } from "gl-matrix";
 import shader_mapping_depth, {
   shader_debug_quad,
 } from "./shader/shadow_mapping_depth.ts";
 
-export default class Constructor {
+export default class ShadowMappingDepthDemo {
+  private canvas!: HTMLCanvasElement;
+  private rafId: number | null = null;
+  private isDestroyed = false;
   gl!: WebGL2RenderingContext | null;
   shader!: ShaderClass;
   debugDepthQuad!: ShaderClass;
@@ -27,8 +32,10 @@ export default class Constructor {
   // 当前视图投影矩阵
   currViewProjMatrix: mat4 = mat4.create();
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, _options?: DemoOptions) {
     if (!canvas) return;
+    void _options;
+    this.canvas = canvas;
     this.gl = canvas.getContext("webgl2");
     // 编译着色器
     this.shader = new ShaderClass(this.gl, shader_mapping_depth);
@@ -47,14 +54,14 @@ export default class Constructor {
   }
 
   async init(gl: WebGL2RenderingContext | null) {
-    if (!gl) return;
+    if (!gl || this.isDestroyed) return;
 
     const currentFrame = performance.now() / 1000;
     this.deltaTime = currentFrame - this.lastFrame;
     this.lastFrame = currentFrame;
 
     if (!this.floorTexture) {
-      this.floorTexture = await this.loadTexture("./images/wood.png");
+      this.floorTexture = await this.loadTexture(woodTextureUrl);
     }
 
     const { planeVao } = this.initVertexBuffers() || {};
@@ -110,7 +117,9 @@ export default class Constructor {
     gl.bindTexture(gl.TEXTURE_2D, this.depthMap);
     this.renderQuad();
 
-    requestAnimationFrame(() => this.init(this.gl));
+    if (!this.isDestroyed) {
+      this.rafId = requestAnimationFrame(() => this.init(this.gl));
+    }
   }
 
   renderScene(planeVao: WebGLVertexArrayObject | null) {
@@ -390,7 +399,25 @@ export default class Constructor {
         reject(new Error(`Image load aborted: ${image.src}`));
       };
 
-      image.src = new URL(path, import.meta.url).href;
+      image.src = typeof path === "string" ? (path.startsWith("./") ? new URL(path, import.meta.url).href : path) : path.href;
     });
+  }
+
+  resize() {
+    if (!this.canvas || !this.gl) return;
+    const { width, height, resized } = syncCanvasSize(this.canvas, this.gl);
+    if (!resized) return;
+    void width;
+    void height;
+  }
+
+  destroy() {
+    this.isDestroyed = true;
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    this.shader?.dispose();
+    this.debugDepthQuad?.dispose();
   }
 }

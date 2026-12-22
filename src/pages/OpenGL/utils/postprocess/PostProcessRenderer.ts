@@ -166,6 +166,48 @@ export default class PostProcessRenderer {
     }
   }
 
+  /** 同步画布尺寸到场景 FBO 与乒乓缓冲 */
+  resize(width: number, height: number): void {
+    const nextW = Math.max(1, Math.floor(width));
+    const nextH = Math.max(1, Math.floor(height));
+    if (nextW === this.width && nextH === this.height) return;
+    this.width = nextW;
+    this.height = nextH;
+
+    const gl = this.gl;
+    gl.bindTexture(gl.TEXTURE_2D, this.sceneColorTexture);
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      gl.RGBA,
+      nextW,
+      nextH,
+      0,
+      gl.RGBA,
+      gl.UNSIGNED_BYTE,
+      null,
+    );
+    gl.bindRenderbuffer(gl.RENDERBUFFER, this.sceneDepthRBO);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH24_STENCIL8, nextW, nextH);
+
+    for (const tex of this.pingPongTextures) {
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        gl.RGBA,
+        nextW,
+        nextH,
+        0,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        null,
+      );
+    }
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, null);
+  }
+
   /** 释放所有 GPU 资源 */
   dispose(): void {
     const gl = this.gl;

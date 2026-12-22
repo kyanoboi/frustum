@@ -1,11 +1,14 @@
-import GUI from "lil-gui";
+import type GUI from "lil-gui";
 import { mat4, vec3 } from "gl-matrix";
 import {
-  getProjection,
-  setNormalMatrix,
   checkWebGL2Support,
-  renderQuad,
+  createDemoGUI,
+  getProjection,
   renderCube,
+  renderQuad,
+  setNormalMatrix,
+  syncCanvasSize,
+  type DemoOptions,
 } from "@/pages/OpenGL/utils";
 import {
   ShaderClass,
@@ -21,7 +24,12 @@ import {
   shader_deferred_light_box,
 } from "./shader/index.ts";
 
-export default class Constructor {
+export default class DeferredShadingVolumesDemo {
+  private canvas!: HTMLCanvasElement;
+  gui?: GUI;
+  private rafId: number | null = null;
+  private isDestroyed = false;
+  private demoOptions?: DemoOptions;
   gl!: WebGL2RenderingContext | null;
   shaderGeometryPass!: ShaderClass;
   shaderLightingPass!: ShaderClass;
@@ -70,8 +78,10 @@ export default class Constructor {
   // 当前视图投影矩阵
   currViewProjMatrix: mat4 = mat4.create();
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, options?: DemoOptions) {
     if (!canvas) return;
+    this.canvas = canvas;
+    this.demoOptions = options;
     this.gl = canvas.getContext("webgl2", {
       antialias: false,
       depth: true,
@@ -121,8 +131,15 @@ export default class Constructor {
   }
 
   initControlPanel() {
-    const gui = new GUI();
-    gui.add(this, "loadModel").name("加载模型");
+    const isEn = this.demoOptions?.lang === "en";
+    const gui = createDemoGUI(this.demoOptions);
+    this.gui = gui;
+    gui
+      .add(this, "loadBuiltInModel")
+      .name(isEn ? "Load Sample Backpack" : "加载内置背包模型");
+    gui
+      .add(this, "loadModel")
+      .name(isEn ? "Upload Custom OBJ" : "上传自定义 OBJ");
   }
 
   initGBufferFramebuffer() {
@@ -252,7 +269,7 @@ export default class Constructor {
   }
 
   async init(gl: WebGL2RenderingContext | null) {
-    if (!gl) return;
+    if (!gl || this.isDestroyed) return;
 
     const currentFrame = performance.now() / 1000;
     this.deltaTime = currentFrame - this.lastFrame;
@@ -269,7 +286,9 @@ export default class Constructor {
 
     this.cameraEvent?.updateCameraPosition(this.deltaTime);
 
-    requestAnimationFrame(() => this.init(this.gl));
+    if (!this.isDestroyed) {
+      this.rafId = requestAnimationFrame(() => this.init(this.gl));
+    }
   }
 
   render() {
@@ -367,6 +386,10 @@ export default class Constructor {
     }
   }
 
+  loadBuiltInModel() {
+    void this.modelLoader.loadBuiltInBackpack();
+  }
+
   loadModel() {
     // 创建上传OBJ文件按钮
     const uploadBtn = document.createElement("input");
@@ -381,5 +404,30 @@ export default class Constructor {
         this.modelLoader.loadObjFile(input.files[0], "backpack/diffuse.jpg");
       }
     };
+  }
+
+  resize() {
+    if (!this.canvas || !this.gl) return;
+    const { width, height, resized } = syncCanvasSize(this.canvas, this.gl);
+    if (!resized) return;
+    this.postProcess?.resize?.(width, height);
+    void width;
+    void height;
+  }
+
+  resetCamera() {
+    this.camera?.reset();
+  }
+
+  destroy() {
+    this.isDestroyed = true;
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    this.cameraEvent?.destroy();
+    this.gui?.destroy();
+    this.postProcess?.dispose?.();
+    this.modelLoader?.dispose?.();
   }
 }

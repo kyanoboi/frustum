@@ -13,41 +13,73 @@ export default class ShaderClass {
   }
 
   use() {
-    if (!this.gl) return;
+    if (!this.gl || !this.program) return;
     this.gl.useProgram(this.program);
   }
 
+  setVec2(name: string, value: [number, number] | Float32Array) {
+    if (!this.gl || !this.program) return;
+    const position = this.gl.getUniformLocation(this.program, name);
+    if (position) {
+      this.gl.uniform2f(position, value[0], value[1]);
+    }
+  }
+
   setVec3(name: string, value: vec3 | Array<number>) {
-    const position = this.gl?.getUniformLocation(this.program!, name);
+    if (!this.gl || !this.program) return;
+    const position = this.gl.getUniformLocation(this.program, name);
+    if (!position) return;
     if (value instanceof Array || value instanceof Float32Array) {
-      this.gl?.uniform3fv(position!, value);
+      this.gl.uniform3fv(position, value);
     } else {
-      this.gl?.uniform3f(position!, value[0], value[1], value[2]);
+      this.gl.uniform3f(position, value[0], value[1], value[2]);
     }
   }
 
   setMat4(name: string, value: mat4) {
-    const position = this.gl?.getUniformLocation(this.program!, name);
-    this.gl?.uniformMatrix4fv(position!, false, value);
+    if (!this.gl || !this.program) return;
+    const position = this.gl.getUniformLocation(this.program, name);
+    if (position) {
+      this.gl.uniformMatrix4fv(position, false, value);
+    }
   }
 
   setMat3(name: string, value: mat3) {
-    const position = this.gl?.getUniformLocation(this.program!, name);
-    this.gl?.uniformMatrix3fv(position!, false, value);
+    if (!this.gl || !this.program) return;
+    const position = this.gl.getUniformLocation(this.program, name);
+    if (position) {
+      this.gl.uniformMatrix3fv(position, false, value);
+    }
   }
 
   setFloat(name: string, value: GLfloat) {
-    const position = this.gl?.getUniformLocation(this.program!, name);
-    this.gl?.uniform1f(position!, value);
+    if (!this.gl || !this.program) return;
+    const position = this.gl.getUniformLocation(this.program, name);
+    if (position) {
+      this.gl.uniform1f(position, value);
+    }
   }
 
   setInt(name: string, value: GLint) {
-    const position = this.gl?.getUniformLocation(this.program!, name);
-    this.gl?.uniform1i(position!, value);
+    if (!this.gl || !this.program) return;
+    const position = this.gl.getUniformLocation(this.program, name);
+    if (position) {
+      this.gl.uniform1i(position, value);
+    }
   }
 
   setFloatArray(name: string, value: Float32Array) {
-    const position = this.gl?.getUniformLocation(this.program!, name);
-    this.gl?.uniform1fv(position!, value);
+    if (!this.gl || !this.program) return;
+    const position = this.gl.getUniformLocation(this.program, name);
+    if (position) {
+      this.gl.uniform1fv(position, value);
+    }
+  }
+
+  dispose() {
+    if (this.gl && this.program) {
+      this.gl.deleteProgram(this.program);
+      this.program = null;
+    }
   }
 }

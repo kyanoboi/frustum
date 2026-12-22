@@ -29,7 +29,7 @@ export const FSHADER_SOURCE: string = /* glsl */ `#version 300 es
     float bias = 0.025;
 
     // tile noise texture over screen based on screen dimensions divided by noise size
-    const vec2 noiseScale = vec2(800.0/4.0, 600.0/4.0); 
+    uniform vec2 uNoiseScale;
 
     uniform mat4 projection;
     uniform int isOpenSSAO;
@@ -40,7 +40,7 @@ export const FSHADER_SOURCE: string = /* glsl */ `#version 300 es
         // get input for SSAO algorithm
         vec3 fragPos = texture(gPosition, TexCoords).xyz;
         vec3 normal = normalize(texture(gNormal, TexCoords).rgb);
-        vec3 randomVec = normalize(texture(texNoise, TexCoords * noiseScale).xyz);
+        vec3 randomVec = normalize(texture(texNoise, TexCoords * uNoiseScale).xyz);
         // create TBN change-of-basis matrix: from tangent-space to view-space
         vec3 tangent = normalize(randomVec - normal * dot(randomVec, normal));
         vec3 bitangent = cross(normal, tangent);

@@ -1,14 +1,21 @@
-import GUI from "lil-gui";
-import ShaderClass from "./class/ShaderClass.ts";
+import woodTextureUrl from "@/pages/OpenGL/assets/textures/wood.png";
+import { createDemoGUI, syncCanvasSize, type DemoOptions } from "@/pages/OpenGL/utils";
+import type GUI from "lil-gui";
+import ShaderClass from "@/pages/OpenGL/utils/class/ShaderClass.ts";
 import { mat4, vec3, mat3 } from "gl-matrix";
-import Camera from "./class/CameraClass.ts";
-import CameraEventClass from "./class/CameraEventClass.ts";
+import Camera from "@/pages/OpenGL/utils/class/CameraClass.ts";
+import CameraEventClass from "@/pages/OpenGL/utils/class/CameraEventClass.ts";
 import shader_geometry, {
   shader_motion_blur,
   shader_depth,
 } from "./shader/advanced_lighting.ts";
 
-export default class Constructor {
+export default class GammaCorrectionDemo {
+  private canvas!: HTMLCanvasElement;
+  gui?: GUI;
+  private rafId: number | null = null;
+  private isDestroyed = false;
+  private demoOptions?: DemoOptions;
   gl!: WebGL2RenderingContext | null;
   shader!: ShaderClass;
   motionBlurShader!: ShaderClass;
@@ -53,8 +60,10 @@ export default class Constructor {
   prevViewProjMatrix: mat4 = mat4.create();
   currViewProjMatrix: mat4 = mat4.create();
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, options?: DemoOptions) {
     if (!canvas) return;
+    this.canvas = canvas;
+    this.demoOptions = options;
     this.gl = canvas.getContext("webgl2");
     // 编译着色器
     this.shader = new ShaderClass(this.gl, shader_geometry);
@@ -92,12 +101,13 @@ export default class Constructor {
   }
 
   initControlPanel() {
-    const gui = new GUI();
+    const gui = createDemoGUI(this.demoOptions);
+    this.gui = gui;
     gui.add(this, "isBlinn").name("Blinn-Phong");
-    gui.add(this, "gammaEnabled").name("伽马校正");
-    gui.add(this, "enableMotionBlur").name("运动模糊");
-    gui.add(this, "blurSamples", 4, 32, 1).name("采样数量");
-    gui.add(this, "blurScale", 0.1, 3.0).name("模糊强度");
+    gui.add(this, "gammaEnabled").name(this.demoOptions?.lang === "en" ? "Gamma Correction" : "伽马校正");
+    gui.add(this, "enableMotionBlur").name(this.demoOptions?.lang === "en" ? "Motion Blur" : "运动模糊");
+    gui.add(this, "blurSamples", 4, 32, 1).name(this.demoOptions?.lang === "en" ? "Blur Samples" : "采样数量");
+    gui.add(this, "blurScale", 0.1, 3.0).name(this.demoOptions?.lang === "en" ? "Blur Scale" : "模糊强度");
   }
 
   initFramebuffers(canvas: HTMLCanvasElement) {
@@ -212,19 +222,19 @@ export default class Constructor {
   }
 
   async init(gl: WebGL2RenderingContext | null) {
-    if (!gl) return;
+    if (!gl || this.isDestroyed) return;
     // 每一帧的时间
     const currentFrame = performance.now() / 1000; // 毫秒 → 秒
     this.deltaTime = currentFrame - this.lastFrame;
     this.lastFrame = currentFrame;
 
     if (!this.floorTexture) {
-      this.floorTexture = await this.loadTexture("./images/wood.png", false);
+      this.floorTexture = await this.loadTexture(woodTextureUrl, false);
     }
 
     if (!this.floorTextureGammaCorrected) {
       this.floorTextureGammaCorrected = await this.loadTexture(
-        "./images/wood.png",
+        woodTextureUrl,
         true
       );
     }
@@ -264,7 +274,9 @@ export default class Constructor {
     // 每帧更新相机
     this.cameraEvent.updateCameraPosition(this.deltaTime);
 
-    requestAnimationFrame(() => this.init(this.gl));
+    if (!this.isDestroyed) {
+      this.rafId = requestAnimationFrame(() => this.init(this.gl));
+    }
   }
 
   renderScene(planeVao: WebGLVertexArrayObject | null) {
@@ -509,7 +521,29 @@ export default class Constructor {
         reject(new Error(`Image load aborted: ${image.src}`));
       };
 
-      image.src = new URL(path, import.meta.url).href;
+      image.src = typeof path === "string" ? (path.startsWith("./") ? new URL(path, import.meta.url).href : path) : path.href;
     });
+  }
+
+  resize() {
+    if (!this.canvas || !this.gl) return;
+    const { width, height, resized } = syncCanvasSize(this.canvas, this.gl);
+    if (!resized) return;
+    void width;
+    void height;
+  }
+
+  resetCamera() {
+    this.camera?.reset();
+  }
+
+  destroy() {
+    this.isDestroyed = true;
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    this.cameraEvent?.destroy();
+    this.gui?.destroy();
   }
 }

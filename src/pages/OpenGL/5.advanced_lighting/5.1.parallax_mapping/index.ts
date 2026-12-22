@@ -1,13 +1,25 @@
-import GUI from "lil-gui";
-import ShaderClass from "./class/ShaderClass.ts";
+import type GUI from "lil-gui";
+import ShaderClass from "@/pages/OpenGL/utils/class/ShaderClass.ts";
 import { mat4, vec3, vec2 } from "gl-matrix";
-import Camera from "./class/CameraClass.ts";
-import CameraEventClass from "./class/CameraEventClass.ts";
-import MotionBlurEffect from "./class/MotionBlurEffect.ts";
+import Camera from "@/pages/OpenGL/utils/class/CameraClass.ts";
+import CameraEventClass from "@/pages/OpenGL/utils/class/CameraEventClass.ts";
+import MotionBlurEffect from "@/pages/OpenGL/utils/class/MotionBlurEffect.ts";
 import shadow_normal_mapping from "./shader/normal_mapping.ts";
-import { getProjection, setNormalMatrix, loadTexture } from "./utils";
+import {
+  createDemoGUI,
+  getProjection,
+  loadTexture,
+  setNormalMatrix,
+  syncCanvasSize,
+  type DemoOptions,
+} from "@/pages/OpenGL/utils";
 
-export default class Constructor {
+export default class ParallaxMappingDemo {
+  private canvas!: HTMLCanvasElement;
+  gui?: GUI;
+  private rafId: number | null = null;
+  private isDestroyed = false;
+  private demoOptions?: DemoOptions;
   gl!: WebGL2RenderingContext | null;
   shader!: ShaderClass;
 
@@ -35,8 +47,10 @@ export default class Constructor {
   // 当前视图投影矩阵
   currViewProjMatrix: mat4 = mat4.create();
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, options?: DemoOptions) {
     if (!canvas) return;
+    this.canvas = canvas;
+    this.demoOptions = options;
     this.gl = canvas.getContext("webgl2");
     // 编译着色器
     this.shader = new ShaderClass(this.gl, shadow_normal_mapping);
@@ -59,16 +73,17 @@ export default class Constructor {
   }
 
   initControlPanel() {
-    const gui = new GUI();
+    const gui = createDemoGUI(this.demoOptions);
+    this.gui = gui;
     // 添加运动模糊控制
-    gui.add(this.motionBlurEffect, "enabled").name("运动模糊");
-    gui.add(this.motionBlurEffect, "blurSamples", 4, 32, 1).name("采样数量");
-    gui.add(this.motionBlurEffect, "blurScale", 0.1, 3.0).name("模糊强度");
+    gui.add(this.motionBlurEffect, "enabled").name(this.demoOptions?.lang === "en" ? "Motion Blur" : "运动模糊");
+    gui.add(this.motionBlurEffect, "blurSamples", 4, 32, 1).name(this.demoOptions?.lang === "en" ? "Blur Samples" : "采样数量");
+    gui.add(this.motionBlurEffect, "blurScale", 0.1, 3.0).name(this.demoOptions?.lang === "en" ? "Blur Scale" : "模糊强度");
     //
-    gui.add(this, "heightScale", 0, 1.0, 0.0005).name("高度比例");
+    gui.add(this, "heightScale", 0, 1.0, 0.0005).name(this.demoOptions?.lang === "en" ? "Height Scale" : "高度比例");
   }
   async init(gl: WebGL2RenderingContext | null) {
-    if (!gl) return;
+    if (!gl || this.isDestroyed) return;
 
     const currentFrame = performance.now() / 1000;
     this.deltaTime = currentFrame - this.lastFrame;
@@ -104,7 +119,9 @@ export default class Constructor {
 
     this.cameraEvent?.updateCameraPosition(this.deltaTime);
 
-    requestAnimationFrame(() => this.init(this.gl));
+    if (!this.isDestroyed) {
+      this.rafId = requestAnimationFrame(() => this.init(this.gl));
+    }
   }
 
   renderWithMotionBlur() {
@@ -310,5 +327,29 @@ export default class Constructor {
     // 绘制
     gl.bindVertexArray(this.quadVAO);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
+  }
+
+  resize() {
+    if (!this.canvas || !this.gl) return;
+    const { width, height, resized } = syncCanvasSize(this.canvas, this.gl);
+    if (!resized) return;
+    this.motionBlurEffect?.resize?.(width, height);
+    void width;
+    void height;
+  }
+
+  resetCamera() {
+    this.camera?.reset();
+  }
+
+  destroy() {
+    this.isDestroyed = true;
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    this.cameraEvent?.destroy();
+    this.gui?.destroy();
+    this.motionBlurEffect?.dispose?.();
   }
 }

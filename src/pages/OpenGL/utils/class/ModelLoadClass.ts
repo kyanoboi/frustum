@@ -1,4 +1,6 @@
 import ShaderClass from "./ShaderClass";
+import backpackObjUrl from "@/pages/OpenGL/models/backpack/backpack.obj?url";
+import backpackDiffuseUrl from "@/pages/OpenGL/models/backpack/diffuse.jpg?url";
 import type {
   ProcessedMesh,
   MaterialProps,
@@ -20,8 +22,11 @@ export default class ModelLoadClass {
   gl!: WebGL2RenderingContext | null;
   components: MeshComponent[] = [];
   isWireframe: boolean = false;
+  isLoading: boolean = false;
 
   private loadModelWorker: Worker;
+  private sharedTexture: WebGLTexture | null = null;
+  private disposed = false;
 
   constructor(gl: WebGL2RenderingContext | null) {
     this.gl = gl;
@@ -34,7 +39,48 @@ export default class ModelLoadClass {
   // ─── 公共 API ──────────────────────────────────────────────────────────────
 
   /**
-   * 加载 OBJ 文件。
+   * 一键加载仓库内置的 Survival Guitar Backpack OBJ 模型
+   */
+  async loadBuiltInBackpack(
+    onProgress?: (current: number, total: number) => void,
+  ): Promise<void> {
+    if (this.disposed || this.isLoading) return;
+    this.isLoading = true;
+    try {
+      const [objResponse, diffuseBitmap] = await Promise.all([
+        fetch(backpackObjUrl),
+        this.loadImageBitmapFromUrl(backpackDiffuseUrl),
+      ]);
+      if (!objResponse.ok) {
+        throw new Error(`HTTP ${objResponse.status} while fetching backpack.obj`);
+      }
+      const objText = await objResponse.text();
+      if (this.disposed) {
+        diffuseBitmap?.close();
+        return;
+      }
+      const processedMeshes = await this.dispatchToWorker(objText, onProgress);
+      if (this.disposed) {
+        diffuseBitmap?.close();
+        return;
+      }
+      this.clearMeshes();
+      const sharedTexture = diffuseBitmap
+        ? this.createTextureFromBitmap(this.gl!, diffuseBitmap)
+        : null;
+      this.sharedTexture = sharedTexture;
+      this.components = processedMeshes
+        .map((mesh) => this.uploadToGPU(mesh, sharedTexture))
+        .filter((c): c is MeshComponent => c !== null);
+    } catch (error) {
+      console.error("[ModelLoadClass] Error loading built-in backpack:", error);
+    } finally {
+      this.isLoading = false;
+    }
+  }
+
+  /**
+   * 加载用户上传的 OBJ 文件。
    * - 文件读取、OBJ 解析、几何体变换、索引生成 → Worker 线程
    * - 纹理加载、VAO / Buffer / Texture 创建    → 主线程（WebGL 要求）
    */
@@ -43,17 +89,31 @@ export default class ModelLoadClass {
     texturePath: string,
     onProgress?: (current: number, total: number) => void,
   ): Promise<void> {
+    if (this.disposed || this.isLoading) return;
+    this.isLoading = true;
     try {
+      const resolvedTextureUrl =
+        texturePath === "backpack/diffuse.jpg"
+          ? backpackDiffuseUrl
+          : new URL(`../../../OpenGL/models/${texturePath}`, import.meta.url).href;
+
       // 并行：Worker 解析几何体 & 主线程加载纹理，互不阻塞
       const [processedMeshes, diffuseBitmap] = await Promise.all([
         this.dispatchToWorker(await this.readFileAsText(file), onProgress),
-        this.loadImageBitmap(`../../../OpenGL/models/${texturePath}`),
+        this.loadImageBitmapFromUrl(resolvedTextureUrl),
       ]);
 
+      if (this.disposed) {
+        diffuseBitmap?.close();
+        return;
+      }
+
+      this.clearMeshes();
       // 只有第一次上传纹理，其余 mesh 复用同一个 WebGLTexture
       const sharedTexture = diffuseBitmap
         ? this.createTextureFromBitmap(this.gl!, diffuseBitmap)
         : null;
+      this.sharedTexture = sharedTexture;
 
       // 上传到 GPU
       this.components = processedMeshes
@@ -61,6 +121,8 @@ export default class ModelLoadClass {
         .filter((c): c is MeshComponent => c !== null);
     } catch (error) {
       console.error("[ModelLoadClass] Error loading OBJ:", error);
+    } finally {
+      this.isLoading = false;
     }
   }
 
@@ -93,20 +155,6 @@ export default class ModelLoadClass {
     }
   }
 
-  dispose(): void {
-    const gl = this.gl;
-    if (!gl) return;
-    for (const comp of this.components) {
-      for (const buf of comp.buffers) gl.deleteBuffer(buf);
-      if (comp.vao) gl.deleteVertexArray(comp.vao);
-      // texture 由所有 mesh 共享，只需删除一次
-    }
-    if (this.components[0]?.texture) {
-      gl.deleteTexture(this.components[0].texture);
-    }
-    this.components = [];
-    this.loadModelWorker.terminate();
-  }
 
   // ─── Worker 通信 ───────────────────────────────────────────────────────────
 
@@ -259,10 +307,10 @@ export default class ModelLoadClass {
     });
   }
 
-  private async loadImageBitmap(path: string): Promise<ImageBitmap | null> {
+  private async loadImageBitmapFromUrl(url: string): Promise<ImageBitmap | null> {
     try {
-      const url = new URL(path, import.meta.url).href;
       const response = await fetch(url);
+      if (!response.ok) return null;
       const blob = await response.blob();
       // colorSpaceConversion: 'none' 保留原始像素数据，避免浏览器自动色彩管理
       return await createImageBitmap(blob, { colorSpaceConversion: "none" });
@@ -270,5 +318,26 @@ export default class ModelLoadClass {
       console.warn("[ModelLoadClass] Failed to load texture:", err);
       return null;
     }
+  }
+
+  clearMeshes(): void {
+    const gl = this.gl;
+    if (gl) {
+      for (const comp of this.components) {
+        if (comp.vao) gl.deleteVertexArray(comp.vao);
+        for (const buf of comp.buffers) gl.deleteBuffer(buf);
+      }
+      if (this.sharedTexture) {
+        gl.deleteTexture(this.sharedTexture);
+      }
+    }
+    this.sharedTexture = null;
+    this.components = [];
+  }
+
+  dispose(): void {
+    this.disposed = true;
+    this.loadModelWorker.terminate();
+    this.clearMeshes();
   }
 }

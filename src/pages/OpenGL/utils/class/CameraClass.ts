@@ -11,7 +11,7 @@ export enum CameraMovement {
 const YAW: number = -90.0;
 const PITCH: number = 0.0;
 const SPEED: number = 2.5;
-const SENSITIVITY: number = 0.1;
+const SENSITIVITY: number = 0.15;
 const ZOOM: number = 45.0;
 
 export default class Camera {
@@ -31,11 +31,18 @@ export default class Camera {
   MouseSensitivity: number;
   Zoom: number;
 
+  // initial pose for reset
+  private initialPosition: vec3;
+  private initialWorldUp: vec3;
+  private initialYaw: number;
+  private initialPitch: number;
+  private initialZoom: number;
+
   constructor(
     position: vec3 = vec3.fromValues(0.0, 0.0, 0.0),
     up: vec3 = vec3.fromValues(0.0, 1.0, 0.0),
     yaw: number = YAW,
-    pitch: number = PITCH
+    pitch: number = PITCH,
   ) {
     this.Position = vec3.clone(position);
     this.WorldUp = vec3.clone(up);
@@ -46,9 +53,24 @@ export default class Camera {
     this.MouseSensitivity = SENSITIVITY;
     this.Zoom = ZOOM;
 
+    this.initialPosition = vec3.clone(position);
+    this.initialWorldUp = vec3.clone(up);
+    this.initialYaw = yaw;
+    this.initialPitch = pitch;
+    this.initialZoom = ZOOM;
+
     this.Right = vec3.create();
     this.Up = vec3.create();
 
+    this.updateCameraVectors();
+  }
+
+  reset(): void {
+    vec3.copy(this.Position, this.initialPosition);
+    vec3.copy(this.WorldUp, this.initialWorldUp);
+    this.Yaw = this.initialYaw;
+    this.Pitch = this.initialPitch;
+    this.Zoom = this.initialZoom;
     this.updateCameraVectors();
   }
 
@@ -78,15 +100,12 @@ export default class Camera {
       vec3.scale(temp, this.Right, velocity);
       vec3.add(this.Position, this.Position, temp);
     }
-
-    // 将镜头限制在地面
-    // this.Position[1] = 0;
   }
 
   processMouseMovement(
     xoffset: number,
     yoffset: number,
-    constrainPitch = true
+    constrainPitch = true,
   ): void {
     xoffset *= this.MouseSensitivity;
     yoffset *= this.MouseSensitivity;
