@@ -1,5 +1,5 @@
 import { ComponentType, lazy, createElement } from "react";
-import { RouteObject, Navigate } from "react-router-dom";
+import { RouteObject, Navigate, useLocation } from "react-router-dom";
 
 // 使用交叉类型扩展 RouteObject
 export type IRoute = RouteObject & {
@@ -25,24 +25,43 @@ interface IRouteConfig {
   routes: IRoute[];
 }
 
+function makeRedirect(to: string): ComponentType {
+  return function RedirectPreserveSearch() {
+    const { search } = useLocation();
+    return createElement(Navigate, { to: `${to}${search}`, replace: true });
+  };
+}
+
 const routeConfig: IRouteConfig = {
   routes: [
     {
       name: "root",
       path: "/",
-      component: () =>
-        createElement(Navigate, { to: "/opengl", replace: true }),
+      component: makeRedirect("/lighting"),
       isMenu: false,
     },
     {
-      name: "arcgis",
-      path: "/arcgis",
-      component: lazy(() => import("@/pages/ArcGIS")),
+      name: "lighting",
+      path: "/lighting",
+      component: lazy(() => import("@/pages/OpenGL")),
     },
     {
-      name: "opengl",
+      name: "spatial",
+      path: "/spatial",
+      component: lazy(() => import("@/pages/ArcGIS")),
+    },
+    // Backwards-compatible redirects for previously shared links
+    {
+      name: "legacy-opengl",
       path: "/opengl",
-      component: lazy(() => import("@/pages/OpenGL")),
+      component: makeRedirect("/lighting"),
+      isMenu: false,
+    },
+    {
+      name: "legacy-arcgis",
+      path: "/arcgis",
+      component: makeRedirect("/spatial"),
+      isMenu: false,
     },
   ],
 };

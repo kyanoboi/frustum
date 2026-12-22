@@ -110,7 +110,7 @@ export default class PbrLightingDemo implements DemoScene {
 
 在 `LESSONS` 数组中添加一条元数据对象（包含 `key`、`code`、`groupId`、`groupLabel`、`title`、`subtitle`、`difficulty`、`summary`、`keyPoints`、`pipeline`、`referenceUrl`、`sourcePath`、`Demo` 与 `shaders`）。
 
-注册完成后，**左侧目录、搜索、URL 深链（`#/opengl?demo=<key>`）、右侧原理笔记与 GLSL 源码查看器**都会自动生效。
+注册完成后，**左侧目录、搜索、URL 深链（`#/lighting?demo=<key>`）、右侧原理笔记与 GLSL 源码查看器**都会自动生效。
 
 ---
 

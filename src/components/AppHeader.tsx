@@ -14,19 +14,51 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ rightSlot }) => {
   const { lang, toggleLang, t } = useI18n();
   const { theme, toggleTheme } = useTheme();
 
-  const isOpenGL = pathname === "/" || pathname.startsWith("/opengl");
-  const isArcGIS = pathname.startsWith("/arcgis");
+  const isLighting =
+    pathname === "/" ||
+    pathname.startsWith("/lighting") ||
+    pathname.startsWith("/opengl");
+  const isSpatial =
+    pathname.startsWith("/spatial") || pathname.startsWith("/arcgis");
   const isDark = theme === "dark";
 
   return (
     <header className="app-header">
       <div className="app-header-left">
-        <Link to="/opengl" className="brand">
+        <Link to="/lighting" className="brand">
           <span className="brand-mark" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <polygon points="12 2 22 8 22 16 12 22 2 16 2 8 12 2" />
-              <polyline points="2 8 12 14 22 8" />
-              <line x1="12" y1="14" x2="12" y2="22" />
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+              <polygon
+                points="12 2.5 20.5 7.5 20.5 16.5 12 21.5 3.5 16.5 3.5 7.5"
+                stroke="currentColor"
+                strokeOpacity="0.55"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+              <polygon
+                points="12 6.8 16.6 12 12 17.2 7.4 12"
+                stroke="currentColor"
+                strokeOpacity="0.35"
+                strokeWidth="1.1"
+              />
+              <line
+                x1="7.4"
+                y1="12"
+                x2="12"
+                y2="6.8"
+                stroke="#fbbf24"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+              <line
+                x1="12"
+                y1="17.2"
+                x2="16.6"
+                y2="12"
+                stroke="#38bdf8"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
             </svg>
           </span>
           <span>Glint</span>
@@ -35,11 +67,11 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ rightSlot }) => {
         <span className="header-divider" aria-hidden="true" />
 
         <nav className="nav-tabs" aria-label={t("主导航", "Primary navigation")}>
-          <Link to="/opengl" className={`nav-tab${isOpenGL ? " active" : ""}`}>
-            {t("OpenGL / WebGL2 课程", "OpenGL / WebGL2")}
+          <Link to="/lighting" className={`nav-tab${isLighting ? " active" : ""}`}>
+            {t("光影实验", "Lighting")}
           </Link>
-          <Link to="/arcgis" className={`nav-tab${isArcGIS ? " active" : ""}`}>
-            {t("ArcGIS 3D 特效", "ArcGIS 3D")}
+          <Link to="/spatial" className={`nav-tab${isSpatial ? " active" : ""}`}>
+            {t("三维地理", "Spatial 3D")}
           </Link>
         </nav>
       </div>
