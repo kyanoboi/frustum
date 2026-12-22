@@ -113,7 +113,7 @@ const OpenGLLab: React.FC = () => {
 
   // Keep page title synced with selected lesson
   useEffect(() => {
-    document.title = `${currentLesson.code} ${pick(currentLesson.title)} — Frustum`;
+    document.title = `${currentLesson.code} ${pick(currentLesson.title)} — Glint`;
   }, [currentLesson, pick]);
 
   const handleResetCamera = () => {

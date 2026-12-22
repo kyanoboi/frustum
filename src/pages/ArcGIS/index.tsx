@@ -47,8 +47,8 @@ const MapComponent: React.FC = () => {
 
   useEffect(() => {
     document.title = t(
-      "ArcGIS 3D 自定义 RenderNode — Frustum",
-      "ArcGIS 3D RenderNode — Frustum",
+      "ArcGIS 3D 自定义 RenderNode — Glint",
+      "ArcGIS 3D RenderNode — Glint",
     );
   }, [t]);
 

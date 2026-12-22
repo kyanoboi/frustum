@@ -1,6 +1,6 @@
 {
-  "name": "frustum",
-  "description": "Interactive Web3D learning lab featuring WebGL2 lighting lessons, live GLSL shaders, and ArcGIS 3D custom RenderNode effects.",
+  "name": "glint",
+  "description": "Catch every glint of light in the browser — interactive Web3D, shaders, lighting pipelines & GIS 3D playground.",
   "private": true,
   "version": "1.0.0",
   "type": "module",

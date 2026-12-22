@@ -7,7 +7,7 @@ interface AppHeaderProps {
   rightSlot?: React.ReactNode;
 }
 
-const REPO_URL = "https://github.com/kyanoboi/frustum";
+const REPO_URL = "https://github.com/kyanoboi/glint";
 
 export const AppHeader: React.FC<AppHeaderProps> = ({ rightSlot }) => {
   const { pathname } = useLocation();
@@ -29,7 +29,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ rightSlot }) => {
               <line x1="12" y1="14" x2="12" y2="22" />
             </svg>
           </span>
-          <span>Frustum</span>
+          <span>Glint</span>
         </Link>
 
         <span className="header-divider" aria-hidden="true" />

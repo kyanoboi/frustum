@@ -8,7 +8,7 @@ interface ThemeContextValue {
   toggleTheme: () => void;
 }
 
-const STORAGE_KEY = "frustum-theme";
+const STORAGE_KEY = "glint-theme";
 
 function getInitialTheme(): ThemeMode {
   if (typeof window === "undefined") return "dark";

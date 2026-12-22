@@ -19,7 +19,7 @@ const DIFFICULTY_LABEL = {
 
 const DEFAULT_DRAWER_WIDTH = 392;
 const MIN_DRAWER_WIDTH = 280;
-const DRAWER_WIDTH_STORAGE_KEY = "frustum-drawer-width";
+const DRAWER_WIDTH_STORAGE_KEY = "glint-drawer-width";
 
 function getMaxDrawerWidth(): number {
   if (typeof window === "undefined") return 800;
