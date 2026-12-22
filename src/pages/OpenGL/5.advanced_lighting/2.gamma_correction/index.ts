@@ -527,10 +527,28 @@ export default class GammaCorrectionDemo {
 
   resize() {
     if (!this.canvas || !this.gl) return;
-    const { width, height, resized } = syncCanvasSize(this.canvas, this.gl);
+    const gl = this.gl;
+    const { width, height, resized } = syncCanvasSize(this.canvas, gl);
     if (!resized) return;
-    void width;
-    void height;
+    if (this.sceneColorTexture) {
+      gl.bindTexture(gl.TEXTURE_2D, this.sceneColorTexture);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    }
+    if (this.sceneDepthTexture) {
+      gl.bindTexture(gl.TEXTURE_2D, this.sceneDepthTexture);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, width, height, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+    }
+    if (this.depthTexture) {
+      gl.bindTexture(gl.TEXTURE_2D, this.depthTexture);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    }
+    if (this.depthRenderbuffer) {
+      gl.bindRenderbuffer(gl.RENDERBUFFER, this.depthRenderbuffer);
+      gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, width, height);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, null);
+    }
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    gl.viewport(0, 0, width, height);
   }
 
   resetCamera() {

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "@/i18n";
 import type { LessonItem } from "../config";
 import { ShaderCodeViewer } from "./ShaderCodeViewer";
@@ -17,6 +17,34 @@ const DIFFICULTY_LABEL = {
   advanced: { zh: "高级", en: "Advanced" },
 } as const;
 
+const DEFAULT_DRAWER_WIDTH = 392;
+const MIN_DRAWER_WIDTH = 280;
+const DRAWER_WIDTH_STORAGE_KEY = "frustum-drawer-width";
+
+function getMaxDrawerWidth(): number {
+  if (typeof window === "undefined") return 800;
+  if (window.innerWidth <= 1120) {
+    return Math.max(MIN_DRAWER_WIDTH, window.innerWidth - 16);
+  }
+  return Math.max(
+    MIN_DRAWER_WIDTH,
+    Math.min(Math.round(window.innerWidth * 0.72), window.innerWidth - 360),
+  );
+}
+
+function clampDrawerWidth(width: number): number {
+  return Math.min(getMaxDrawerWidth(), Math.max(MIN_DRAWER_WIDTH, Math.round(width)));
+}
+
+function getInitialDrawerWidth(): number {
+  if (typeof window === "undefined") return DEFAULT_DRAWER_WIDTH;
+  const saved = Number(window.localStorage.getItem(DRAWER_WIDTH_STORAGE_KEY));
+  if (Number.isFinite(saved) && saved > 0) {
+    return clampDrawerWidth(saved);
+  }
+  return clampDrawerWidth(DEFAULT_DRAWER_WIDTH);
+}
+
 export const StudyDrawer: React.FC<StudyDrawerProps> = ({
   lesson,
   prevLesson,
@@ -26,12 +54,100 @@ export const StudyDrawer: React.FC<StudyDrawerProps> = ({
 }) => {
   const { pick, t } = useI18n();
   const [tab, setTab] = useState<"guide" | "shader">("guide");
+  const [width, setWidth] = useState<number>(getInitialDrawerWidth);
+  const [isResizing, setIsResizing] = useState(false);
+
+  const dragStateRef = useRef<{ startX: number; startWidth: number } | null>(null);
+
+  const updateWidth = useCallback((nextWidth: number) => {
+    const clamped = clampDrawerWidth(nextWidth);
+    setWidth(clamped);
+    try {
+      window.localStorage.setItem(DRAWER_WIDTH_STORAGE_KEY, String(clamped));
+    } catch {
+      // Ignore storage errors (e.g. private mode)
+    }
+  }, []);
+
+  useEffect(() => {
+    const handleWindowResize = () => {
+      setWidth((prev) => clampDrawerWidth(prev));
+    };
+    window.addEventListener("resize", handleWindowResize);
+    return () => window.removeEventListener("resize", handleWindowResize);
+  }, []);
+
+  useEffect(() => {
+    if (!isResizing) return;
+    document.body.classList.add("is-resizing-drawer");
+    return () => {
+      document.body.classList.remove("is-resizing-drawer");
+    };
+  }, [isResizing]);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || collapsed) return;
+    e.preventDefault();
+    dragStateRef.current = { startX: e.clientX, startWidth: width };
+    setIsResizing(true);
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragStateRef.current;
+    if (!drag) return;
+    // Left-edge handle: dragging left (smaller clientX) widens the drawer
+    const delta = drag.startX - e.clientX;
+    updateWidth(drag.startWidth + delta);
+  };
+
+  const stopResizing = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragStateRef.current) return;
+    dragStateRef.current = null;
+    setIsResizing(false);
+    e.currentTarget.releasePointerCapture?.(e.pointerId);
+  };
+
+  const handleDoubleClick = () => {
+    updateWidth(DEFAULT_DRAWER_WIDTH);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const step = e.shiftKey ? 48 : 16;
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      updateWidth(width + step);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      updateWidth(width - step);
+    }
+  };
 
   return (
     <aside
-      className={`study-drawer${collapsed ? " collapsed" : ""}`}
+      className={`study-drawer${collapsed ? " collapsed" : ""}${isResizing ? " resizing" : ""}`}
+      style={{ "--drawer-w": `${width}px` } as React.CSSProperties}
       aria-label={t("学习面板", "Study panel")}
     >
+      <div
+        id="drawer-resize-handle"
+        className={`drawer-resize-handle${isResizing ? " active" : ""}`}
+        role="separator"
+        aria-orientation="vertical"
+        aria-label={t("拖拽调整面板宽度（双击恢复默认）", "Drag to resize panel (double-click to reset)")}
+        aria-valuemin={MIN_DRAWER_WIDTH}
+        aria-valuemax={getMaxDrawerWidth()}
+        aria-valuenow={width}
+        tabIndex={collapsed ? -1 : 0}
+        title={t("拖拽调整宽度（双击恢复默认）", "Drag to resize (double-click to reset)")}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={stopResizing}
+        onPointerCancel={stopResizing}
+        onDoubleClick={handleDoubleClick}
+        onKeyDown={handleKeyDown}
+      />
+
       <div className="drawer-tabs">
         <button
           id="tab-guide-btn"

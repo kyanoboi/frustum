@@ -2,10 +2,42 @@
   --bg-root: #0d0f12;
   --bg-surface: #13161b;
   --bg-elevated: #191d24;
+  --bg-elevated-hover: #20252e;
   --bg-hover: rgba(255, 255, 255, 0.05);
+  --bg-hover-subtle: rgba(255, 255, 255, 0.025);
   --bg-active: rgba(56, 189, 248, 0.12);
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.14);
+  --border-active: rgba(56, 189, 248, 0.35);
+
+  --glass-bg: rgba(19, 22, 27, 0.82);
+  --glass-bg-soft: rgba(19, 22, 27, 0.78);
+  --glass-bg-strong: rgba(19, 22, 27, 0.88);
+  --glass-hover: rgba(30, 35, 43, 0.92);
+  --kbd-bg: rgba(255, 255, 255, 0.08);
+  --btn-ghost-bg: rgba(255, 255, 255, 0.04);
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.4);
+
+  --scrollbar-thumb: rgba(255, 255, 255, 0.12);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.22);
+
+  --gui-bg: rgba(19, 22, 27, 0.86);
+  --gui-text: #e5e9ef;
+  --gui-title-bg: rgba(25, 29, 36, 0.95);
+  --gui-title-text: #f3f5f8;
+  --gui-widget: #252b35;
+  --gui-hover: #2f3643;
+  --gui-focus: #36404f;
+  --gui-number: #7dd3fc;
+  --gui-string: #a7f3d0;
+
+  --tok-comment: #6b7280;
+  --tok-directive: #f472b6;
+  --tok-keyword: #7dd3fc;
+  --tok-type: #67e8f9;
+  --tok-builtin: #fcd34d;
+  --tok-number: #86efac;
 
   --text-primary: #eef1f4;
   --text-secondary: #9aa3af;
@@ -35,6 +67,62 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+:root[data-theme="light"] {
+  --bg-root: #f4f6f9;
+  --bg-surface: #ffffff;
+  --bg-elevated: #edf1f5;
+  --bg-elevated-hover: #e2e8f0;
+  --bg-hover: rgba(15, 23, 42, 0.05);
+  --bg-hover-subtle: rgba(15, 23, 42, 0.03);
+  --bg-active: rgba(2, 132, 199, 0.1);
+  --border-subtle: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.17);
+  --border-active: rgba(2, 132, 199, 0.4);
+
+  --glass-bg: rgba(255, 255, 255, 0.86);
+  --glass-bg-soft: rgba(255, 255, 255, 0.82);
+  --glass-bg-strong: rgba(255, 255, 255, 0.92);
+  --glass-hover: rgba(241, 245, 249, 0.96);
+  --kbd-bg: rgba(15, 23, 42, 0.07);
+  --btn-ghost-bg: rgba(15, 23, 42, 0.04);
+  --shadow-float: 0 8px 24px rgba(15, 23, 42, 0.12);
+  --shadow-panel: 0 12px 32px rgba(15, 23, 42, 0.14);
+
+  --scrollbar-thumb: rgba(15, 23, 42, 0.16);
+  --scrollbar-thumb-hover: rgba(15, 23, 42, 0.28);
+
+  --gui-bg: rgba(255, 255, 255, 0.92);
+  --gui-text: #1e293b;
+  --gui-title-bg: rgba(241, 245, 249, 0.98);
+  --gui-title-text: #0f172a;
+  --gui-widget: #e2e8f0;
+  --gui-hover: #cbd5e1;
+  --gui-focus: #cbd5e1;
+  --gui-number: #0369a1;
+  --gui-string: #047857;
+
+  --tok-comment: #64748b;
+  --tok-directive: #be185d;
+  --tok-keyword: #0369a1;
+  --tok-type: #0e7490;
+  --tok-builtin: #b45309;
+  --tok-number: #15803d;
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  --accent: #0284c7;
+  --accent-soft: rgba(2, 132, 199, 0.12);
+  --accent-text: #0369a1;
+
+  --ok: #059669;
+  --warn: #b45309;
+  --danger: #dc2626;
+
+  color-scheme: light;
 }
 
 *,
@@ -80,12 +168,12 @@ button {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--scrollbar-thumb);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.22);
+  background: var(--scrollbar-thumb-hover);
 }
 
 /* App Shell */
@@ -206,14 +294,20 @@ button {
 .header-btn:hover {
   color: var(--text-primary);
   border-color: var(--border-strong);
-  background: #20252e;
+  background: var(--bg-elevated-hover);
   text-decoration: none;
 }
 
 .header-btn.active {
   color: var(--accent-text);
-  border-color: rgba(56, 189, 248, 0.35);
+  border-color: var(--border-active);
   background: var(--bg-active);
+}
+
+.header-icon-btn {
+  width: 28px;
+  padding: 0;
+  justify-content: center;
 }
 
 /* Lab Workspace Layout */
@@ -390,7 +484,7 @@ button {
   height: 30px;
   padding: 0 10px;
   border-radius: 7px;
-  background: rgba(19, 22, 27, 0.82);
+  background: var(--glass-bg);
   backdrop-filter: blur(10px);
   border: 1px solid var(--border-subtle);
   font-size: 12px;
@@ -419,7 +513,7 @@ button {
   width: 30px;
   height: 30px;
   border-radius: 7px;
-  background: rgba(19, 22, 27, 0.82);
+  background: var(--glass-bg);
   backdrop-filter: blur(10px);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
@@ -431,7 +525,7 @@ button {
 .icon-btn:hover:not(:disabled) {
   color: var(--text-primary);
   border-color: var(--border-strong);
-  background: rgba(30, 35, 43, 0.92);
+  background: var(--glass-hover);
 }
 
 .icon-btn:disabled {
@@ -449,16 +543,17 @@ button {
   overflow-y: auto;
 }
 
+.gui-host .lil-gui.lil-root,
 .gui-host .lil-gui.root {
-  --background-color: rgba(19, 22, 27, 0.86);
-  --text-color: #e5e9ef;
-  --title-background-color: rgba(25, 29, 36, 0.95);
-  --title-text-color: #f3f5f8;
-  --widget-color: #252b35;
-  --hover-color: #2f3643;
-  --focus-color: #36404f;
-  --number-color: #7dd3fc;
-  --string-color: #a7f3d0;
+  --background-color: var(--gui-bg);
+  --text-color: var(--gui-text);
+  --title-background-color: var(--gui-title-bg);
+  --title-text-color: var(--gui-title-text);
+  --widget-color: var(--gui-widget);
+  --hover-color: var(--gui-hover);
+  --focus-color: var(--gui-focus);
+  --number-color: var(--gui-number);
+  --string-color: var(--gui-string);
   --font-family: var(--font-sans);
   --font-family-mono: var(--font-mono);
   --font-size: 11.5px;
@@ -468,7 +563,7 @@ button {
   border-radius: 8px;
   overflow: hidden;
   backdrop-filter: blur(10px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--shadow-float);
 }
 
 /* Bottom HUD */
@@ -492,7 +587,7 @@ button {
   gap: 10px;
   padding: 5px 10px;
   border-radius: 7px;
-  background: rgba(19, 22, 27, 0.78);
+  background: var(--glass-bg-soft);
   backdrop-filter: blur(10px);
   border: 1px solid var(--border-subtle);
   font-size: 11px;
@@ -511,7 +606,7 @@ button {
   font-size: 10px;
   padding: 1px 5px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--kbd-bg);
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
 }
@@ -526,7 +621,7 @@ button {
   padding: 2px 7px;
   border-radius: 4px;
   border: 1px solid var(--border-subtle);
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--btn-ghost-bg);
   color: var(--text-secondary);
   font-size: 11px;
   cursor: pointer;
@@ -538,7 +633,17 @@ button {
 }
 
 /* Right Study Drawer */
+body.is-resizing-drawer {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+body.is-resizing-drawer * {
+  cursor: col-resize !important;
+}
+
 .study-drawer {
+  position: relative;
   width: var(--drawer-w);
   flex-shrink: 0;
   display: flex;
@@ -546,11 +651,49 @@ button {
   background: var(--bg-surface);
   border-left: 1px solid var(--border-subtle);
   min-height: 0;
-  transition: margin-right 0.2s ease;
+  transition: margin-right 0.2s ease, transform 0.2s ease;
+}
+
+.study-drawer.resizing {
+  transition: none;
 }
 
 .study-drawer.collapsed {
   margin-right: calc(-1 * var(--drawer-w));
+}
+
+.drawer-resize-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -4px;
+  width: 8px;
+  cursor: col-resize;
+  z-index: 30;
+  touch-action: none;
+  outline: none;
+}
+
+.drawer-resize-handle::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  background: transparent;
+  transition: background 0.15s ease;
+}
+
+.drawer-resize-handle:hover::after,
+.drawer-resize-handle:focus-visible::after,
+.drawer-resize-handle.active::after {
+  background: var(--accent);
+}
+
+.study-drawer.collapsed .drawer-resize-handle {
+  pointer-events: none;
+  opacity: 0;
 }
 
 .drawer-tabs {
@@ -866,7 +1009,7 @@ button {
 }
 
 .shader-line:hover {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--bg-hover-subtle);
 }
 
 .shader-ln {
@@ -879,28 +1022,28 @@ button {
 }
 
 .tok-comment {
-  color: #6b7280;
+  color: var(--tok-comment);
   font-style: italic;
 }
 
 .tok-directive {
-  color: #f472b6;
+  color: var(--tok-directive);
 }
 
 .tok-keyword {
-  color: #7dd3fc;
+  color: var(--tok-keyword);
 }
 
 .tok-type {
-  color: #67e8f9;
+  color: var(--tok-type);
 }
 
 .tok-builtin {
-  color: #fcd34d;
+  color: var(--tok-builtin);
 }
 
 .tok-number {
-  color: #86efac;
+  color: var(--tok-number);
 }
 
 /* ArcGIS Lab Page */
@@ -911,7 +1054,7 @@ button {
   width: 300px;
   max-height: calc(100% - 24px);
   overflow-y: auto;
-  background: rgba(19, 22, 27, 0.88);
+  background: var(--glass-bg-strong);
   backdrop-filter: blur(12px);
   border: 1px solid var(--border-subtle);
   border-radius: 10px;
@@ -920,7 +1063,7 @@ button {
   flex-direction: column;
   gap: 12px;
   z-index: 20;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-panel);
 }
 
 .arcgis-title {
@@ -956,7 +1099,7 @@ button {
 
 .arcgis-mode-btn.active {
   background: var(--bg-active);
-  border-color: rgba(56, 189, 248, 0.35);
+  border-color: var(--border-active);
 }
 
 .arcgis-roadmap-list {
@@ -975,7 +1118,7 @@ button {
   color: var(--text-secondary);
   padding: 5px 8px;
   border-radius: 5px;
-  background: rgba(255, 255, 255, 0.025);
+  background: var(--bg-hover-subtle);
   border: 1px solid var(--border-subtle);
 }
 
@@ -1001,6 +1144,7 @@ button {
     right: 0;
     top: 0;
     bottom: 0;
+    max-width: calc(100vw - 16px);
     z-index: 25;
     box-shadow: -12px 0 32px rgba(0, 0, 0, 0.45);
   }
